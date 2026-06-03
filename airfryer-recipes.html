@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1000 рецептов для аэрогриля — книга</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+
+body{
+  background:radial-gradient(ellipse at center,#2c1810 0%,#1a0e08 50%,#0d0705 100%);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Georgia','Times New Roman',serif;overflow:hidden;padding:20px
+}
+
+/* ── library shelf background ── */
+body::before{
+  content:'';position:fixed;top:0;left:0;right:0;bottom:0;
+  background:
+    linear-gradient(90deg,rgba(60,35,20,.03) 1px,transparent 1px),
+    linear-gradient(rgba(60,35,20,.05) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0
+}
+
+/* ── book shelf glow ── */
+.library{
+  position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:24px;
+  width:100%;max-width:1200px
+}
+
+/* ── book container ── */
+.book-wrapper{
+  width:100%;display:flex;justify-content:center;perspective:3000px;
+  filter:drop-shadow(0 20px 60px rgba(0,0,0,.7)) drop-shadow(0 5px 20px rgba(0,0,0,.4))
+}
+
+.book{
+  width:100%;max-width:1100px;aspect-ratio:16/9;position:relative;
+  transform-style:preserve-3d;display:flex;
+  border-radius:4px 12px 12px 4px
+}
+
+/* ── book cover edges ── */
+.book::before{
+  content:'';position:absolute;left:-18px;top:-4px;bottom:-4px;width:22px;
+  background:linear-gradient(135deg,#3d2010,#6b3a1f,#4a2815);
+  border-radius:4px 2px 2px 4px;
+  box-shadow:inset -2px 0 8px rgba(0,0,0,.5),2px 0 6px rgba(0,0,0,.3);
+  transform:translateZ(-2px)
+}
+.book::after{
+  content:'';position:absolute;right:-8px;top:-4px;bottom:-4px;width:12px;
+  background:linear-gradient(90deg,#5a3018,#3d2010);
+  border-radius:2px 4px 4px 2px;
+  box-shadow:inset 2px 0 8px rgba(0,0,0,.5);
+  transform:translateZ(-2px)
+}
+
+/* ── pages ── */
+.spread{
+  flex:1;display:flex;position:relative;border-radius:2px 6px 6px 2px;
+  background:#d4c4a0;overflow:hidden;
+  box-shadow:
+    inset 0 0 30px rgba(0,0,0,.12),
+    inset 0 1px 0 rgba(255,255,255,.4)
+}
+
+.page{
+  flex:1;position:relative;padding:5% 4%;display:flex;flex-direction:column;
+  gap:4px;overflow-y:auto;min-width:0;z-index:2;
+  transform-style:preserve-3d;backface-visibility:hidden;
+  background:
+    linear-gradient(135deg,rgba(160,130,80,.06) 0%,transparent 50%),
+    linear-gradient(to bottom,#f5ecd7 0%,#ede0c5 40%,#e8d9b8 100%);
+  box-shadow:inset 0 0 60px rgba(120,80,30,.08)
+}
+.page:first-child{
+  border-right:1px solid rgba(100,70,30,.15);
+  box-shadow:
+    inset -8px 0 20px -10px rgba(0,0,0,.08),
+    inset 0 0 60px rgba(120,80,30,.08)
+}
+
+/* ── page texture overlay ── */
+.page::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(139,119,90,.04) 3px,rgba(139,119,90,.04) 4px),
+    radial-gradient(ellipse at 30% 50%,rgba(160,130,80,.06) 0%,transparent 70%);
+  opacity:.6
+}
+.page::after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    linear-gradient(135deg,rgba(180,150,100,.08) 0%,transparent 40%),
+    linear-gradient(225deg,rgba(120,80,40,.05) 0%,transparent 40%);
+  box-shadow:inset 0 0 40px rgba(80,50,20,.05)
+}
+
+.page-content{
+  position:relative;z-index:1;flex:1;display:flex;flex-direction:column;gap:4px;
+  overflow-y:auto;min-height:0;backface-visibility:hidden
+}
+.page-content::-webkit-scrollbar{width:3px}
+.page-content::-webkit-scrollbar-thumb{background:rgba(120,80,40,.2);border-radius:2px}
+
+/* ── decorative corner flourishes ── */
+.page:first-child .page-content::before{
+  content:'❧';position:absolute;bottom:8px;right:12px;font-size:16px;color:rgba(120,80,40,.2)
+}
+.page:last-child .page-content::after{
+  content:'❧';position:absolute;bottom:8px;left:12px;font-size:16px;color:rgba(120,80,40,.2)
+}
+
+/* ── binding in center ── */
+.binding{
+  position:absolute;left:50%;top:0;bottom:0;width:16px;transform:translateX(-50%);z-index:5;
+  background:linear-gradient(90deg,rgba(80,50,20,.15) 0%,rgba(80,50,20,.06) 30%,transparent 50%,rgba(80,50,20,.06) 70%,rgba(80,50,20,.15) 100%);
+  pointer-events:none
+}
+.binding::after{
+  content:'';position:absolute;left:50%;top:8px;bottom:8px;width:1px;
+  background:linear-gradient(to bottom,transparent,rgba(80,50,20,.12),transparent)
+}
+
+/* ── recipe typography ── */
+.rec-num{font-size:10px;color:rgba(120,80,40,.4);font-weight:400;letter-spacing:1px;font-style:italic}
+.rec-cat{display:inline-block;font-size:9px;background:rgba(120,80,40,.08);color:rgba(100,60,30,.5);padding:1px 8px;border-radius:8px;margin-left:4px;font-style:italic;letter-spacing:.5px}
+.rec-title{font-size:clamp(13px,2.2vw,20px);font-weight:700;color:#3a2210;line-height:1.25;font-family:'Georgia',serif;letter-spacing:.3px}
+.rec-meta{display:flex;gap:8px;font-size:clamp(10px,1.2vw,12px);color:rgba(80,50,20,.5);flex-wrap:wrap;border-bottom:1px solid rgba(120,80,40,.1);padding-bottom:4px}
+.rec-ingredients{font-size:clamp(11px,1.3vw,13px);line-height:1.5;color:#4a3020;flex:0 0 auto}
+.rec-ingredients b{color:#3a2210;font-weight:600}
+.rec-ingredients span{display:block;padding-left:8px;position:relative}
+.rec-ingredients span::before{content:'—';position:absolute;left:0;color:rgba(120,80,40,.3)}
+.rec-steps{font-size:clamp(10px,1.2vw,12px);line-height:1.5;color:#4a3020;flex:1;overflow-y:auto;min-height:0;padding-left:4px;list-style:none;counter-reset:step}
+.rec-steps li{counter-increment:step;margin-bottom:3px;padding-left:18px;position:relative}
+.rec-steps li::before{content:counter(step)'.';position:absolute;left:0;color:rgba(120,80,40,.4);font-size:10px;font-style:italic}
+
+/* ── flip overlay for drag ── */
+.flip-layer{
+  position:absolute;inset:0;z-index:10;pointer-events:none;transform-style:preserve-3d
+}
+.flipping-page{
+  position:absolute;top:0;height:100%;z-index:20;
+  transform-style:preserve-3d;backface-visibility:hidden;
+  pointer-events:none;
+  background:
+    linear-gradient(135deg,rgba(160,130,80,.06) 0%,transparent 50%),
+    linear-gradient(to bottom,#f5ecd7 0%,#ede0c5 40%,#e8d9b8 100%);
+  box-shadow:
+    -4px 0 15px rgba(0,0,0,.15),
+    4px 0 15px rgba(0,0,0,.1),
+    inset 0 0 40px rgba(120,80,30,.05)
+}
+.flipping-page::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(139,119,90,.04) 3px,rgba(139,119,90,.04) 4px);
+  opacity:.6
+}
+.flipping-page .shadow{
+  position:absolute;inset:0;transition:opacity .3s
+}
+.flipping-page .shadow-left{
+  right:auto;left:-40px;width:40px;
+  background:linear-gradient(90deg,rgba(0,0,0,.12),transparent)
+}
+.flipping-page .shadow-right{
+  left:auto;right:-40px;width:40px;
+  background:linear-gradient(270deg,rgba(0,0,0,.12),transparent)
+}
+
+/* ── page number footer ── */
+.page-footer{
+  text-align:center;font-size:10px;color:rgba(80,50,20,.35);font-style:italic;
+  padding-top:4px;border-top:1px solid rgba(120,80,40,.08);margin-top:auto;
+  letter-spacing:1px;font-family:'Georgia',serif
+}
+
+/* ── book navigation ribbon ── */
+.book-ribbon{
+  display:flex;align-items:center;gap:16px;
+  background:linear-gradient(135deg,rgba(60,35,20,.6),rgba(40,22,12,.8));
+  backdrop-filter:blur(8px);padding:8px 20px;border-radius:30px;
+  border:1px solid rgba(200,160,100,.15);box-shadow:0 4px 20px rgba(0,0,0,.4)
+}
+.book-ribbon button{
+  background:rgba(200,160,100,.15);color:#d4b888;border:1px solid rgba(200,160,100,.2);
+  padding:4px 14px;border-radius:20px;cursor:pointer;font-size:16px;font-family:'Georgia',serif;
+  transition:all .3s;line-height:1.4
+}
+.book-ribbon button:hover{background:rgba(200,160,100,.25);color:#e8d0a0}
+.book-ribbon button:disabled{opacity:.25;cursor:default}
+.book-ribbon .page-label{color:#b89870;font-size:13px;font-family:'Georgia',serif;font-style:italic;letter-spacing:.5px;min-width:80px;text-align:center}
+.book-ribbon input{
+  width:60px;padding:3px 6px;background:rgba(200,160,100,.08);
+  border:1px solid rgba(200,160,100,.15);border-radius:12px;
+  color:#d4b888;font-size:13px;text-align:center;font-family:'Georgia',serif
+}
+.book-ribbon input:focus{outline:none;border-color:rgba(200,160,100,.35)}
+.book-ribbon .go-btn{
+  background:rgba(200,160,100,.2);padding:3px 12px;font-size:12px
+}
+
+/* ── status ribbon ── */
+.status-ribbon{
+  color:rgba(200,160,100,.3);font-size:11px;font-style:italic;letter-spacing:2px;
+  font-family:'Georgia',serif;text-align:center;margin-top:-8px
+}
+
+/* ── click zones ── */
+.click-zone{
+  position:absolute;top:0;bottom:0;width:20%;z-index:8;cursor:pointer
+}
+.click-zone.left{left:0;cursor:w-resize}
+.click-zone.right{right:0;cursor:e-resize}
+.click-zone:hover{background:rgba(200,160,100,.04)}
+
+/* ── drag hint ── */
+.corner-hint{
+  position:absolute;bottom:10px;z-index:9;font-size:20px;color:rgba(120,80,40,.12);
+  pointer-events:none;font-family:Georgia,serif;transition:opacity 1s
+}
+.corner-hint.right{right:14px}
+.corner-hint.left{left:14px;transform:scaleX(-1)}
+
+/* ── responsive ── */
+@media(max-width:768px){
+  body{padding:10px;gap:12px}
+  .book-ribbon{gap:10px;padding:6px 14px}
+  .rec-title{font-size:clamp(12px,2.5vw,16px)}
+  .rec-ingredients{font-size:clamp(10px,1.8vw,12px)}
+  .rec-steps{font-size:clamp(9px,1.6vw,11px)}
+}
+@media(max-width:480px){
+  .book-ribbon button{padding:3px 10px;font-size:14px}
+  .book-ribbon .page-label{font-size:11px;min-width:60px}
+  .page{padding:4% 3%}
+}
+</style>
+</head>
+<body>
+
+<div class="library">
+  <div class="book-wrapper">
+    <div class="book" id="book">
+      <div class="spread" id="spread">
+        <div class="page" id="pageLeft">
+          <div class="page-content" id="contentLeft"></div>
+        </div>
+        <div class="binding"></div>
+        <div class="page" id="pageRight">
+          <div class="page-content" id="contentRight"></div>
+        </div>
+        <div class="click-zone left" id="zoneLeft" title="Предыдущая"></div>
+        <div class="click-zone right" id="zoneRight" title="Следующая"></div>
+        <div class="corner-hint left">⤎</div>
+        <div class="corner-hint right">⤏</div>
+      </div>
+      <!-- flip layer sits on top -->
+      <div class="flip-layer" id="flipLayer"></div>
+    </div>
+  </div>
+
+  <div class="book-ribbon">
+    <button id="prevBtn">◀</button>
+    <span class="page-label" id="pageLabel">1 / 500</span>
+    <button id="nextBtn">▶</button>
+    <input id="pageInput" type="number" min="1" max="500" value="1">
+    <button class="go-btn" id="goBtn">⟶</button>
+  </div>
+  <div class="status-ribbon" id="statusRibbon">листай страницы</div>
+</div>
+
+<script>
+// ─── recipe generation ───────────────────────────────
+const TITLES1=[
+  "Куриные крылья","Куриное филе","Куриные бёдра","Куриная голень","Куриная печень",
+  "Свиная вырезка","Свиные рёбра","Свиная шейка","Свиные отбивные","Свиной ошеек",
+  "Говяжий стейк","Говяжий фарш","Говяжье филе","Говяжьи рёбра","Говяжий язык",
+  "Баранья корейка","Баранья лопатка","Бараний фарш","Индейка филе","Индейка голень",
+  "Утка грудка","Утка ножка","Лосось филе","Лосось стейк","Треска филе",
+  "Скумбрия","Форель","Тунец стейк","Креветки","Кальмары","Мидии","Осьминог",
+  "Филе пангасиуса","Филе хека","Филе дорадо","Филе сибаса","Филе тилапии",
+  "Картофель","Батат","Брокколи","Цветная капуста","Морковь","Кабачок","Баклажан",
+  "Болгарский перец","Лук репчатый","Помидоры","Тыква","Свёкла","Спаржа",
+  "Шампиньоны","Вешенки","Цуккини","Кукуруза","Куриные сердечки","Куриные желудки",
+  "Сардины","Колбаски","Сосиски","Тофу","Стейк из лосося","Филе судака","Филе щуки",
+  "Крабовые палочки","Овощное ассорти","Куриные ножки","Свиные стейки","Говяжья печень",
+  "Индейка фарш","Котлеты","Сыр сулугуни","Баклажаны с фаршем","Кабачки с сыром",
+  "Перец фаршированный","Грибы шампиньоны","Лук кольцами","Картофель дольками",
+  "Картофель по-деревенски","Картошка фри","Батат фри","Цветная капуста в кляре",
+  "Брокколи с сыром","Спаржа с беконом","Кукуруза в початках","Яблоки печёные",
+  "Груши печёные","Бананы","Ананас","Персики","Нектарины","Куриные наггетсы",
+  "Рыбные палочки","Чикен бургер","Рыбный бургер","Лаваш куриный","Пицца на лаваше",
+  "Пицца мини","Чесночные гренки","Бутерброды горячие","Сэндвичи","Картофельные дольки"
+];
+const TITLES2=[
+  "в соевом соусе","в медовом соусе","в сметанном соусе","в томатном соусе",
+  "в сливочном соусе","в кисло-сладком соусе","в чесночном соусе","в горчичном соусе",
+  "в сырном соусе","в азиатском соусе","с розмарином","с тимьяном","с чесноком",
+  "с имбирём","с карри","с паприкой","с лимоном","с лаймом","с апельсином","с мёдом",
+  "с кунжутом","с орегано","с базиликом","с хмели-сунели","с аджикой","с ткемали",
+  "со шпинатом","с сыром","с беконом","с грибами","по-итальянски","по-французски",
+  "по-азиатски","по-мексикански","по-грузински","по-турецки","по-гречески",
+  "по-корейски","по-тайски","по-индийски","в кляре","в панировке","в сухарях",
+  "в лаваше","в фольге","с овощами","с рисом","с картошкой","с кускусом","с булгуром",
+  "в томате","в сливках","в кокосовом молоке","в винном соусе","в гранатовом соусе",
+  "с ананасом","с авокадо","с оливками","с каперсами","с вялеными томатами",
+  "с моцареллой","с пармезаном","с фетой","с творожным сыром","с яйцом",
+  "с бальзамиком","с соево-имбирным соусом","с арахисовым соусом","с терияки",
+  "с BBQ-соусом","с острым перцем","с кориандром","с куркумой","с зирой",
+  "с мускатным орехом","с укропом","с петрушкой","с зелёным луком","с рукколой",
+  "с мятой","с лисичками","с трюфельным маслом","с кедровыми орешками",
+  "с грецкими орехами","с миндалём","с курицей","с креветками","с лососем",
+  "с ветчиной","с салями","с ананасом и сыром","с грибами и сыром",
+  "с курицей и грибами","с ветчиной и сыром","с овощами и сыром"
+];
+const TITLES3=[
+  ""," — хрустящие"," — сочные"," — пикантные"," — ароматные"," — пряные"," — нежные",
+  " — сытные"," — лёгкие"," — острые"," — за 15 минут"," — за 20 минут",
+  " — на скорую руку"," — для всей семьи"," — праздничные"," — диетические",
+  " — пикантные"," — сочные"," — для ужина"," — на обед"," — на завтрак",
+  " — на перекус"," — для пикника"," — для вечеринки"," — с хрустящей корочкой"
+];
+
+const INGREDIENT_MAP={
+  "Куриные крылья":["куриные крылья 500 г","масло 2 ст.л."],
+  "Куриное филе":["куриное филе 400 г","масло 1 ст.л."],
+  "Куриные бёдра":["куриные бёдра 500 г"],
+  "Куриная голень":["куриная голень 500 г"],
+  "Куриная печень":["куриная печень 400 г"],
+  "Свиная вырезка":["свиная вырезка 400 г"],
+  "Свиные рёбра":["свиные рёбра 600 г"],
+  "Свиная шейка":["свиная шейка 400 г"],
+  "Свиные отбивные":["свиные отбивные 400 г"],
+  "Свиной ошеек":["свиной ошеек 400 г"],
+  "Говяжий стейк":["говяжий стейк 300 г"],
+  "Говяжий фарш":["говяжий фарш 400 г"],
+  "Говяжье филе":["говяжье филе 400 г"],
+  "Говяжьи рёбра":["говяжьи рёбра 600 г"],
+  "Говяжий язык":["говяжий язык 500 г"],
+  "Баранья корейка":["баранья корейка 400 г"],
+  "Баранья лопатка":["баранья лопатка 500 г"],
+  "Бараний фарш":["бараний фарш 400 г"],
+  "Индейка филе":["индейка филе 400 г"],
+  "Индейка голень":["индейка голень 500 г"],
+  "Утка грудка":["утка грудка 400 г"],
+  "Утка ножка":["утка ножка 500 г"],
+  "Лосось филе":["лосось филе 300 г"],
+  "Лосось стейк":["лосось стейк 300 г"],
+  "Треска филе":["треска филе 400 г"],
+  "Скумбрия":["скумбрия 2 шт"],
+  "Форель":["форель 400 г"],
+  "Тунец стейк":["тунец стейк 300 г"],
+  "Креветки":["креветки 400 г"],
+  "Кальмары":["кальмары 400 г"],
+  "Мидии":["мидии 500 г"],
+  "Осьминог":["осьминог 500 г"],
+  "Филе пангасиуса":["пангасиус 400 г"],
+  "Филе хека":["хек 400 г"],
+  "Филе дорадо":["дорадо 350 г"],
+  "Филе сибаса":["сибас 350 г"],
+  "Филе тилапии":["тилапия 400 г"],
+  "Картофель":["картофель 600 г"],
+  "Батат":["батат 500 г"],
+  "Брокколи":["брокколи 400 г"],
+  "Цветная капуста":["цветная капуста 400 г"],
+  "Морковь":["морковь 300 г"],
+  "Кабачок":["кабачок 400 г"],
+  "Баклажан":["баклажаны 400 г"],
+  "Болгарский перец":["перец 3 шт"],
+  "Лук репчатый":["лук 3 шт"],
+  "Помидоры":["помидоры 300 г"],
+  "Тыква":["тыква 400 г"],
+  "Свёкла":["свёкла 300 г"],
+  "Спаржа":["спаржа 300 г"],
+  "Шампиньоны":["шампиньоны 300 г"],
+  "Вешенки":["вёшенки 300 г"],
+  "Цуккини":["цуккини 400 г"],
+  "Кукуруза":["кукуруза 3 початка"],
+  "Куриные сердечки":["куриные сердечки 400 г"],
+  "Куриные желудки":["куриные желудки 400 г"],
+  "Сардины":["сардины 300 г"],
+  "Колбаски":["колбаски 400 г"],
+  "Сосиски":["сосиски 300 г"],
+  "Тофу":["тофу 300 г"],
+  "Стейк из лосося":["лосось стейк 300 г"],
+  "Филе судака":["судак 400 г"],
+  "Филе щуки":["щука 400 г"],
+  "Крабовые палочки":["крабовые палочки 200 г"],
+  "Овощное ассорти":["овощи 500 г"],
+  "Куриные ножки":["куриные ножки 500 г"],
+  "Свиные стейки":["свиные стейки 400 г"],
+  "Говяжья печень":["говяжья печень 400 г"],
+  "Индейка фарш":["фарш индейки 400 г"],
+  "Котлеты":["фарш 400 г","лук 1 шт","яйцо 1 шт"],
+  "Сыр сулугуни":["сулугуни 300 г"],
+  "Баклажаны с фаршем":["баклажаны 3 шт","фарш 300 г"],
+  "Кабачки с сыром":["кабачки 2 шт","сыр 150 г"],
+  "Перец фаршированный":["перец 4 шт","фарш 300 г","рис 100 г"],
+  "Грибы шампиньоны":["шампиньоны 300 г"],
+  "Лук кольцами":["лук 3 шт"],
+  "Картофель дольками":["картофель 500 г"],
+  "Картофель по-деревенски":["картофель 500 г"],
+  "Картошка фри":["картофель 500 г"],
+  "Батат фри":["батат 500 г"],
+  "Цветная капуста в кляре":["цветная капуста 400 г","яйцо 2","мука 3 ст.л."],
+  "Брокколи с сыром":["брокколи 400 г","сыр 100 г"],
+  "Спаржа с беконом":["спаржа 200 г","бекон 100 г"],
+  "Кукуруза в початках":["кукуруза 3 початка"],
+  "Яблоки печёные":["яблоки 4 шт"],
+  "Груши печёные":["груши 4 шт"],
+  "Бананы":["бананы 3 шт"],
+  "Ананас":["ананас 1 шт"],
+  "Персики":["персики 4 шт"],
+  "Нектарины":["нектарины 4 шт"],
+  "Куриные наггетсы":["куриное филе 300 г","сухари 100 г","яйцо 2"],
+  "Рыбные палочки":["филе рыбы 300 г","сухари 100 г"],
+  "Чикен бургер":["булочка 2","котлета куриная 2","салат","помидор"],
+  "Рыбный бургер":["булочка 2","рыба 200 г","салат"],
+  "Лаваш куриный":["лаваш 2","курица 200 г","сыр 100 г"],
+  "Пицца на лаваше":["лаваш 1","соус 2 ст.л.","сыр 150 г"],
+  "Пицца мини":["тесто 300 г","соус","сыр 150 г"],
+  "Чесночные гренки":["хлеб 300 г","чеснок 3 зуб","масло 2 ст.л."],
+  "Бутерброды горячие":["хлеб 6 ломт","сыр 150 г","колбаса 100 г"],
+  "Сэндвичи":["хлеб 4 ломт","курица 150 г","овощи"],
+  "Картофельные дольки":["картофель 500 г","масло 2 ст.л."]
+};
+
+const CAT_MAP={
+  "Куриные крылья":"Птица","Куриное филе":"Птица","Куриные бёдра":"Птица","Куриная голень":"Птица","Куриная печень":"Птица",
+  "Куриные сердечки":"Птица","Куриные желудки":"Птица","Куриные ножки":"Птица","Куриные наггетсы":"Птица",
+  "Свиная вырезка":"Мясо","Свиные рёбра":"Мясо","Свиная шейка":"Мясо","Свиные отбивные":"Мясо","Свиной ошеек":"Мясо",
+  "Говяжий стейк":"Мясо","Говяжий фарш":"Мясо","Говяжье филе":"Мясо","Говяжьи рёбра":"Мясо","Говяжий язык":"Мясо",
+  "Говяжья печень":"Мясо","Свиные стейки":"Мясо","Котлеты":"Мясо","Колбаски":"Мясо","Сосиски":"Мясо",
+  "Баранья корейка":"Мясо","Баранья лопатка":"Мясо","Бараний фарш":"Мясо","Индейка филе":"Птица","Индейка голень":"Птица",
+  "Индейка фарш":"Птица","Утка грудка":"Птица","Утка ножка":"Птица",
+  "Лосось филе":"Рыба","Лосось стейк":"Рыба","Треска филе":"Рыба","Скумбрия":"Рыба","Форель":"Рыба",
+  "Тунец стейк":"Рыба","Сардины":"Рыба","Филе пангасиуса":"Рыба","Филе хека":"Рыба","Филе дорадо":"Рыба",
+  "Филе сибаса":"Рыба","Филе тилапии":"Рыба","Филе судака":"Рыба","Филе щуки":"Рыба","Стейк из лосося":"Рыба",
+  "Рыбные палочки":"Рыба","Рыбный бургер":"Рыба",
+  "Креветки":"Морепродукты","Кальмары":"Морепродукты","Мидии":"Морепродукты","Осьминог":"Морепродукты","Крабовые палочки":"Морепродукты",
+  "Картофель":"Овощи","Батат":"Овощи","Брокколи":"Овощи","Цветная капуста":"Овощи","Морковь":"Овощи","Кабачок":"Овощи",
+  "Баклажан":"Овощи","Болгарский перец":"Овощи","Лук репчатый":"Овощи","Помидоры":"Овощи","Тыква":"Овощи","Свёкла":"Овощи",
+  "Спаржа":"Овощи","Цуккини":"Овощи","Кукуруза":"Овощи","Картофель дольками":"Овощи","Картофель по-деревенски":"Овощи",
+  "Картошка фри":"Овощи","Батат фри":"Овощи","Баклажаны с фаршем":"Овощи","Кабачки с сыром":"Овощи","Перец фаршированный":"Овощи",
+  "Цветная капуста в кляре":"Овощи","Брокколи с сыром":"Овощи","Спаржа с беконом":"Овощи","Кукуруза в початках":"Овощи",
+  "Овощное ассорти":"Овощи","Картофельные дольки":"Овощи","Шампиньоны":"Грибы","Вешенки":"Грибы","Грибы шампиньоны":"Грибы",
+  "Тофу":"Закуски","Сыр сулугуни":"Закуски","Лук кольцами":"Закуски","Чесночные гренки":"Закуски","Бутерброды горячие":"Закуски",
+  "Сэндвичи":"Закуски","Лаваш куриный":"Закуски","Пицца на лаваше":"Закуски","Пицца мини":"Закуски","Чикен бургер":"Закуски",
+  "Яблоки печёные":"Десерты","Груши печёные":"Десерты","Бананы":"Десерты","Ананас":"Десерты","Персики":"Десерты","Нектарины":"Десерты"
+};
+
+const EXTRAS={
+  "в соевом соусе":["соевый соус 3 ст.л.","чеснок 2 зуб"],
+  "в медовом соусе":["мёд 2 ст.л.","соевый соус 2 ст.л."],
+  "в сметанном соусе":["сметана 3 ст.л.","чеснок 2 зуб"],
+  "в томатном соусе":["томатная паста 2 ст.л.","чеснок 2 зуб"],
+  "в сливочном соусе":["сливки 200 мл","сыр 50 г"],
+  "в кисло-сладком соусе":["ананас 100 г","соус кисло-сладкий 4 ст.л."],
+  "в чесночном соусе":["чеснок 4 зуб","масло 2 ст.л.","укроп"],
+  "в горчичном соусе":["горчица 2 ст.л.","мёд 1 ст.л."],
+  "в сырном соусе":["сыр 150 г","сливки 100 мл"],
+  "в азиатском соусе":["соевый соус 3 ст.л.","имбирь 20 г","кунжут"],
+  "с розмарином":["розмарин 2 ветки","чеснок 3 зуб"],
+  "с тимьяном":["тимьян 3 ветки","оливковое масло 3 ст.л."],
+  "с чесноком":["чеснок 5 зуб","масло 2 ст.л."],
+  "с имбирём":["имбирь 30 г","соевый соус 2 ст.л."],
+  "с карри":["карри 2 ч.л.","кокосовое молоко 100 мл"],
+  "с паприкой":["паприка 2 ч.л.","масло 2 ст.л.","чеснок"],
+  "с лимоном":["лимон 1 шт","масло 2 ст.л.","розмарин"],
+  "с лаймом":["лайм 2 шт","кинза пучок"],
+  "с апельсином":["апельсин 1 шт","мёд 1 ст.л."],
+  "с мёдом":["мёд 3 ст.л.","горчица 1 ст.л."],
+  "с кунжутом":["кунжут 2 ст.л.","соевый соус 3 ст.л."],
+  "с орегано":["орегано 2 ч.л.","масло 2 ст.л."],
+  "с базиликом":["базилик свежий","моцарелла 100 г"],
+  "с хмели-сунели":["хмели-сунели 1 ст.л.","чеснок 2 зуб"],
+  "с аджикой":["аджика 2 ст.л.","масло 1 ст.л."],
+  "с ткемали":["соус ткемали 3 ст.л.","кинза"],
+  "со шпинатом":["шпинат 150 г","сыр 100 г"],
+  "с сыром":["сыр твёрдый 150 г","сливки 50 мл"],
+  "с беконом":["бекон 100 г","лук 1 шт"],
+  "с грибами":["шампиньоны 200 г","лук 1 шт"],
+  "по-итальянски":["томаты 2 шт","моцарелла 150 г","базилик"],
+  "по-французски":["сыр 150 г","горчица 1 ст.л.","травы"],
+  "по-азиатски":["соевый соус 3 ст.л.","имбирь","кунжут 1 ст.л."],
+  "по-мексикански":["фасоль 100 г","кукуруза 100 г","авокадо"],
+  "по-грузински":["ткемали 2 ст.л.","хмели-сунели","чеснок"],
+  "по-турецки":["йогурт 150 г","мята","чеснок 2 зуб"],
+  "по-гречески":["оливки 50 г","фета 100 г","огурец"],
+  "по-корейски":["кимчи 100 г","соевый соус","кунжут"],
+  "по-тайски":["кокосовое молоко 200 мл","карри-паста 1 ст.л."],
+  "по-индийски":["карри 2 ч.л.","кокосовое молоко","имбирь"],
+  "в кляре":["яйцо 2 шт","мука 100 г","молоко 50 мл"],
+  "в панировке":["сухари панировочные 100 г","яйцо 2 шт"],
+  "в сухарях":["сухари 100 г","яйцо 2","чеснок"],
+  "в лаваше":["лаваш 2","сыр 150 г","соус"],
+  "в фольге":["фольга","масло 1 ст.л.","лимон"],
+  "с овощами":["овощи 300 г","масло 2 ст.л."],
+  "с рисом":["рис отварной 200 г","лук 1 шт"],
+  "с картошкой":["картофель 300 г","лук 1 шт"],
+  "с кускусом":["кускус 150 г","овощи 150 г"],
+  "с булгуром":["булгур 150 г","морковь 1 шт"],
+  "в томате":["томатный соус 200 мл","лук 1 шт"],
+  "в сливках":["сливки 200 мл","сыр 50 г"],
+  "в кокосовом молоке":["кокосовое молоко 200 мл","карри 1 ч.л."],
+  "в винном соусе":["вино белое 100 мл","масло","травы"],
+  "в гранатовом соусе":["соус гранатовый 3 ст.л.","грецкие орехи 30 г"],
+  "с ананасом":["ананас 200 г","сыр 100 г"],
+  "с авокадо":["авокадо 1 шт","лайм 1 шт","кинза"],
+  "с оливками":["оливки 100 г","томаты 150 г"],
+  "с каперсами":["каперсы 2 ст.л.","лимон 1 шт"],
+  "с вялеными томатами":["вяленые томаты 80 г","сыр 100 г"],
+  "с моцареллой":["моцарелла 150 г","базилик","томаты"],
+  "с пармезаном":["пармезан 80 г","масло 2 ст.л."],
+  "с фетой":["фета 150 г","оливки 50 г"],
+  "с творожным сыром":["творожный сыр 150 г","укроп"],
+  "с яйцом":["яйца 4 шт","молоко 50 мл"],
+  "с бальзамиком":["бальзамический уксус 2 ст.л.","масло"],
+  "с соево-имбирным соусом":["соевый соус 3 ст.л.","имбирь 20 г","чеснок"],
+  "с арахисовым соусом":["арахисовая паста 2 ст.л.","соевый соус 2 ст.л."],
+  "с терияки":["соус терияки 4 ст.л.","кунжут"],
+  "с BBQ-соусом":["соус BBQ 4 ст.л.","чеснок 2 зуб"],
+  "с острым перцем":["перец чили 2 шт","чеснок 3 зуб"],
+  "с кориандром":["кориандр молотый 1 ч.л.","чеснок","лимон"],
+  "с куркумой":["куркума 1 ч.л.","рис отварной"],
+  "с зирой":["зира 1 ч.л.","кориандр 1 ч.л."],
+  "с мускатным орехом":["мускатный орех 0.5 ч.л.","сливки 100 мл"],
+  "с укропом":["укроп пучок","сметана 100 г"],
+  "с петрушкой":["петрушка пучок","чеснок 2 зуб"],
+  "с зелёным луком":["зелёный лук пучок","сметана"],
+  "с рукколой":["руккола 100 г","пармезан 50 г"],
+  "с мятой":["мята пучок","йогурт 150 г"],
+  "с лисичками":["лисички 200 г","лук 1 шт"],
+  "с трюфельным маслом":["трюфельное масло 1 ч.л.","пармезан"],
+  "с кедровыми орешками":["кедровые орешки 30 г","базилик"],
+  "с грецкими орехами":["грецкие орехи 50 г","мёд 1 ст.л."],
+  "с миндалём":["миндаль 50 г","мёд 1 ст.л."],
+  "с курицей":["куриное филе 200 г","овощи"],
+  "с креветками":["креветки 200 г","чеснок"],
+  "с лососем":["лосось 200 г","сливки 100 мл"],
+  "с ветчиной":["ветчина 150 г","сыр 100 г"],
+  "с салями":["салями 100 г","сыр 100 г"],
+  "с ананасом и сыром":["ананас 200 г","сыр 150 г"],
+  "с грибами и сыром":["грибы 150 г","сыр 150 г"],
+  "с курицей и грибами":["курица 200 г","грибы 150 г"],
+  "с ветчиной и сыром":["ветчина 100 г","сыр 150 г"],
+  "с овощами и сыром":["овощи 200 г","сыр 150 г"]
+};
+
+const STEPS_BASE=[
+  ["Промой и обсуши основные ингредиенты.","Нарежь кусочками одинакового размера.","Приготовь маринад, смешав все указанные ингредиенты.","Замаринуй на 15-30 минут.","Выложи в корзину аэрогриля в один слой.","Готовь при указанной температуре, перевернув через половину времени.","Подавай горячим, украсив зеленью."],
+  ["Подготовь продукты: помой, очисти, нарежь.","Смешай ингредиенты для маринада в миске.","Залей основные ингредиенты маринадом, перемешай.","Оставь на 10-20 минут пропитаться.","Разогрей аэрогриль 3-5 минут.","Выложи продукт в корзину, готовь до золотистой корочки.","Достань и сразу подавай к столу."],
+  ["Нарежь ингредиенты примерно одинаковыми кусочками.","В глубокой миске смешай масло, специи и соль.","Обваляй каждый кусочек в пряной смеси.","Уложи в корзину в один слой, не перегружая.","Готовь, периодически встряхивая корзину.","Проверь готовность ножом или щипцами.","Подавай с любимым соусом."],
+  ["Разогрей аэрогриль до нужной температуры.","Тем временем подготовь все ингредиенты.","Смешай в миске основные продукты с маслом и специями.","Выложи в корзину равномерным слоем.","Запекай при заданной температуре.","За 2-3 минуты до готовности посыпь сыром, если указан.","Дай постоять 2 минуты перед подачей."],
+  ["Промой ингредиенты под холодной водой.","Обсуши бумажным полотенцем.","Нарежь крупными кусками.","Смешай с маслом, солью и любимыми специями.","Выложи в корзину аэрогриля.","Готовь до румяной корочки.","Подавай со сметаной или йогуртовым соусом."],
+  ["Овощи вымой и нарежь дольками.","Посыпь солью и специями.","Сбрызни маслом и перемешай.","Выложи в корзину в один слой.","Готовь до мягкости, один раз переверни.","Подавай как гарнир или самостоятельное блюдо."],
+  ["Достань продукты из холодильника за 10 минут до готовки.","Натри специи в ступке или смешай в миске.","Натри ингредиенты пряной смесью со всех сторон.","Дай постоять 5-10 минут.","Разогрей аэрогриль.","Запекай до готовности, время зависит от размера кусков.","Перед подачей дай отдохнуть 3 минуты."],
+  ["Мясо или рыбу нарежь порционными кусками.","Приготовь панировку: смешай сухари со специями.","Обмакни в яйцо, затем обваляй в панировке.","Выложи в корзину, сбрызни маслом поверх.","Готовь до хрустящей корочки, перевернув один раз.","Подавай с долькой лимона."]
+];
+
+const STEPS_FRUIT=[
+  "Фрукты вымой и обсуши.","Разрежь пополам или дольками, удали косточки.","Посыпь корицей и сахаром или мёдом.","Выложи в корзину срезом вверх.","Готовь до мягкости и карамелизации.","Подавай с шариком мороженого или сметаной."
+];
+
+// ─── recipe generation ────────────────────────────────
+const N=1000, PER_PAGE=2, PAGES=N/PER_PAGE;
+function seededRandom(id,seed){let x=Math.sin(id*137+seed)*10000;return x-Math.floor(x)}
+
+function getExtraIng(t2){return EXTRAS[t2]||["масло 2 ст.л.","соль","перец"]}
+
+function genRecipe(id){
+  const s=sd=>seededRandom(id,sd);
+  const i1=Math.floor(s(0)*TITLES1.length);
+  const i2=Math.floor(s(1)*TITLES2.length);
+  const i3=Math.floor(s(2)*TITLES3.length);
+  const title=[TITLES1[i1],TITLES2[i2],TITLES3[i3]].filter(Boolean).join(" ");
+  const cat=CAT_MAP[TITLES1[i1]]||"Разное";
+  const temps=[180,185,190,195,200,205,210,220];
+  const temp=temps[Math.floor(s(3)*temps.length)];
+  const times=[12,15,18,20,22,25,28,30,35,40,45];
+  const time=times[Math.floor(s(4)*times.length)];
+  const diff=["Простой","Средний","Средний","Сложный"][Math.floor(s(5)*4)];
+  const cal=Math.floor(150+s(6)*350);
+  const mainIng=INGREDIENT_MAP[TITLES1[i1]]||[TITLES1[i1].toLowerCase()+" 400 г"];
+  const extraArr=getExtraIng(TITLES2[i2]);
+  const ingredients=[...new Set([...mainIng,...extraArr])];
+  const isFruit=["Яблоки","Груши","Бананы","Ананас","Персики","Нектарины"].some(f=>TITLES1[i1].startsWith(f));
+  const isVeggie=["Картофель","Батат","Брокколи","Цветная","Морковь","Кабачок","Баклажан","Перец","Лук","Помидоры","Тыква","Свёкла","Спаржа","Цуккини","Кукуруза","Овощное","Картофельные","Картошка"].some(f=>TITLES1[i1].startsWith(f));
+  let steps;
+  if(isFruit) steps=STEPS_FRUIT;
+  else if(isVeggie||cat==="Овощи"||cat==="Грибы") steps=["Овощи/грибы вымой и нарежь.","В миске смешай масло, соль, специи.","Залей овощи, тщательно перемешай.","Выложи равномерно в корзину.","Готовь, встряхнув через половину времени.","Посыпь зеленью перед подачей."];
+  else steps=STEPS_BASE[Math.floor(s(7)*STEPS_BASE.length)];
+  return{id:id+1,title,cat,temp,time,diff,cal,ingredients,steps};
+}
+
+const recipes=[];
+for(let i=0;i<N;i++)recipes.push(genRecipe(i));
+
+// ─── book state ────────────────────────────────────────
+let currentPage=1;
+let isFlipping=false;
+let flipDir=0; // -1 back, 1 forward
+
+const $=id=>document.getElementById(id);
+const leftPage=$("contentLeft");
+const rightPage=$("contentRight");
+const pageLabel=$("pageLabel");
+
+function renderRecipe(el,r){
+  const ings=r.ingredients.slice(0,7).map(i=>`<span>${i}</span>`).join("");
+  const steps=r.steps.slice(0,6).map((s,i)=>`<li>${s}</li>`).join("");
+  el.innerHTML=`
+    <div><span class="rec-num">№${r.id}</span><span class="rec-cat">${r.cat}</span></div>
+    <div class="rec-title">${r.title}</div>
+    <div class="rec-meta">
+      <span>⏱ ${r.time} мин</span> <span>🌡 ${r.temp}°C</span> <span>🔥 ${r.cal} ккал</span> <span>⭐ ${r.diff}</span>
+    </div>
+    <div class="rec-ingredients"><b>Ингредиенты:</b>${ings}</div>
+    <ol class="rec-steps">${steps}</ol>
+    <div class="page-footer">— ${r.cat.toLowerCase()} · рецепт №${r.id} —</div>
+  `;
+}
+
+function loadSpread(page){
+  const start=(page-1)*PER_PAGE;
+  const r=[recipes[start],recipes[start+1]];
+  renderRecipe(leftPage,r[0]);
+  renderRecipe(rightPage,r[1]);
+  pageLabel.textContent=`${page} / ${PAGES}`;
+  $("pageInput").value=page;
+  $("prevBtn").disabled=page<=1;
+  $("nextBtn").disabled=page>=PAGES;
+}
+
+// ─── 3D page flip ──────────────────────────────────────
+const flipLayer=$("flipLayer");
+const spread=$("spread");
+
+function createFlipEl(contentHTML,side){
+  const el=document.createElement("div");
+  el.className="flipping-page";
+  el.style.width="50%";
+  el.style[side==="left"?"left":"right"]="0";
+  el.style.transformOrigin=side==="left"?"right center":"left center";
+  el.style.background="linear-gradient(to bottom,#f5ecd7,#ede0c5,#e8d9b8)";
+  el.innerHTML=contentHTML+`<div class="shadow shadow-${side==="left"?"right":"left"}"></div>`;
+  return el;
+}
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+
+async function flipForward(){
+  if(isFlipping||currentPage>=PAGES)return;
+  isFlipping=true;flipDir=1;
+  $("statusRibbon").textContent="📖 перелистываем...";
+  const nextPage=currentPage+1;
+  const start=(nextPage-1)*PER_PAGE;
+  const nr=[recipes[start],recipes[start+1]];
+
+  // create flip element from current right page
+  const rightHTML=rightPage.innerHTML;
+  const flipper=createFlipEl(rightHTML,"right");
+  const rect=spread.getBoundingClientRect();
+  flipper.style.left="50%";
+  flipper.style.top="0";
+  flipper.style.width="50%";
+  flipper.style.height="100%";
+  flipper.style.position="absolute";
+  flipper.style.zIndex="30";
+  flipper.style.transformStyle="preserve-3d";
+  flipper.style.backfaceVisibility="hidden";
+  flipper.style.transformOrigin="left center";
+  flipper.style.transition="transform 0.7s cubic-bezier(0.645, 0.045, 0.355, 1)";
+  flipper.style.background="linear-gradient(to bottom,#f5ecd7,#ede0c5,#e8d9b8)";
+  flipper.style.boxShadow="-8px 0 30px rgba(0,0,0,.15), 4px 0 15px rgba(0,0,0,.08)";
+
+  // add paper texture
+  const tex=document.createElement("div");
+  tex.style.cssText="position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(139,119,90,.04) 3px,rgba(139,119,90,.04) 4px);opacity:.6";
+  flipper.appendChild(tex);
+
+  // backside shadow
+  const backShadow=document.createElement("div");
+  backShadow.style.cssText="position:absolute;inset:0;background:linear-gradient(270deg,rgba(0,0,0,.1),transparent 30%);pointer-events:none;opacity:0;transition:opacity 0.3s";
+  flipper.appendChild(backShadow);
+
+  spread.appendChild(flipper);
+
+  // force layout
+  flipper.offsetHeight;
+
+  // pre-load next content on the left (it shifts right visually)
+  const nextLeft=document.createElement("div");
+  nextLeft.style.cssText="position:absolute;top:0;left:0;width:50%;height:100%;z-index:25;background:linear-gradient(to bottom,#f5ecd7,#ede0c5,#e8d9b8);overflow:hidden;padding:5% 4%;display:flex;flex-direction:column";
+  // render next spread's LEFT content into it
+  const tmp=document.createElement("div");
+  tmp.style.cssText="flex:1;display:flex;flex-direction:column;gap:4px;overflow-y:auto;position:relative;z-index:2";
+  const nrLeft=nr[0];
+  const ingsR=nrLeft.ingredients.slice(0,7).map(i=>`<span>${i}</span>`).join("");
+  const stepsR=nrLeft.steps.slice(0,6).map((s,i)=>`<li>${s}</li>`).join("");
+  tmp.innerHTML=`
+    <div><span class="rec-num">№${nrLeft.id}</span><span class="rec-cat">${nrLeft.cat}</span></div>
+    <div class="rec-title">${nrLeft.title}</div>
+    <div class="rec-meta"><span>⏱ ${nrLeft.time} мин</span> <span>🌡 ${nrLeft.temp}°C</span> <span>🔥 ${nrLeft.cal} ккал</span> <span>⭐ ${nrLeft.diff}</span></div>
+    <div class="rec-ingredients"><b>Ингредиенты:</b>${ingsR}</div>
+    <ol class="rec-steps">${stepsR}</ol>
+    <div class="page-footer">— ${nrLeft.cat.toLowerCase()} · рецепт №${nrLeft.id} —</div>
+  `;
+  nextLeft.appendChild(tmp);
+  spread.appendChild(nextLeft);
+
+  // animate: flip right page over to left
+  requestAnimationFrame(()=>{
+    flipper.style.transform="perspective(2000px) rotateY(-180deg)";
+    backShadow.style.opacity="1";
+  });
+
+  await sleep(750);
+
+  // clean up
+  flipper.remove();
+  nextLeft.remove();
+
+  // now update both pages
+  currentPage=nextPage;
+  loadSpread(currentPage);
+  isFlipping=false;flipDir=0;
+  $("statusRibbon").textContent="✓ страница перелистнута";
+  setTimeout(()=>{$("statusRibbon").textContent="листай страницы"},1500);
+}
+
+async function flipBackward(){
+  if(isFlipping||currentPage<=1)return;
+  isFlipping=true;flipDir=-1;
+  $("statusRibbon").textContent="📖 перелистываем...";
+  const prevPage=currentPage-1;
+  const start=(prevPage-1)*PER_PAGE;
+  const nr=[recipes[start],recipes[start+1]];
+
+  // capture current left page content for flip
+  const leftHTML=leftPage.innerHTML;
+
+  // flip element from left page
+  const flipper=document.createElement("div");
+  flipper.className="flipping-page";
+  flipper.style.cssText="position:absolute;top:0;left:0;width:50%;height:100%;z-index:30;transform-style:preserve-3d;backface-visibility:hidden;transform-origin:right center;transition:transform 0.7s cubic-bezier(0.645, 0.045, 0.355, 1);background:linear-gradient(to bottom,#f5ecd7,#ede0c5,#e8d9b8);box-shadow:8px 0 30px rgba(0,0,0,.15),-4px 0 15px rgba(0,0,0,.08)";
+  flipper.innerHTML=leftHTML;
+  const tex2=document.createElement("div");
+  tex2.style.cssText="position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(139,119,90,.04) 3px,rgba(139,119,90,.04) 4px);opacity:.6";
+  flipper.appendChild(tex2);
+  const backShadow2=document.createElement("div");
+  backShadow2.style.cssText="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.1),transparent 30%);pointer-events:none;opacity:0;transition:opacity 0.3s";
+  flipper.appendChild(backShadow2);
+  spread.appendChild(flipper);
+
+  // pre-load next content on the right
+  const nextRight=document.createElement("div");
+  nextRight.style.cssText="position:absolute;top:0;right:0;width:50%;height:100%;z-index:25;background:linear-gradient(to bottom,#f5ecd7,#ede0c5,#e8d9b8);overflow:hidden;padding:5% 4%;display:flex;flex-direction:column";
+  const tmpR=document.createElement("div");
+  tmpR.style.cssText="flex:1;display:flex;flex-direction:column;gap:4px;overflow-y:auto;position:relative;z-index:2";
+  const nrRight=nr[1];
+  const ingsR2=nrRight.ingredients.slice(0,7).map(i=>`<span>${i}</span>`).join("");
+  const stepsR2=nrRight.steps.slice(0,6).map((s,i)=>`<li>${s}</li>`).join("");
+  tmpR.innerHTML=`
+    <div><span class="rec-num">№${nrRight.id}</span><span class="rec-cat">${nrRight.cat}</span></div>
+    <div class="rec-title">${nrRight.title}</div>
+    <div class="rec-meta"><span>⏱ ${nrRight.time} мин</span> <span>🌡 ${nrRight.temp}°C</span> <span>🔥 ${nrRight.cal} ккал</span> <span>⭐ ${nrRight.diff}</span></div>
+    <div class="rec-ingredients"><b>Ингредиенты:</b>${ingsR2}</div>
+    <ol class="rec-steps">${stepsR2}</ol>
+    <div class="page-footer">— ${nrRight.cat.toLowerCase()} · рецепт №${nrRight.id} —</div>
+  `;
+  nextRight.appendChild(tmpR);
+  spread.appendChild(nextRight);
+
+  flipper.offsetHeight;
+  requestAnimationFrame(()=>{
+    flipper.style.transform="perspective(2000px) rotateY(180deg)";
+    backShadow2.style.opacity="1";
+  });
+
+  await sleep(750);
+  flipper.remove();
+  nextRight.remove();
+
+  currentPage=prevPage;
+  loadSpread(currentPage);
+  isFlipping=false;flipDir=0;
+  $("statusRibbon").textContent="✓ страница перелистнута";
+  setTimeout(()=>{$("statusRibbon").textContent="листай страницы"},1500);
+}
+
+// ─── drag-to-flip ──────────────────────────────────────
+let dragState=null;
+
+function getBookRect(){
+  return spread.getBoundingClientRect();
+}
+
+function getFlipProgress(clientX, dir){
+  const rect=getBookRect();
+  const cx=rect.left+rect.width/2;
+  const maxDist=rect.width/2;
+  const dist=dir===1 ? clientX-cx : cx-clientX;
+  return Math.max(0,Math.min(dist/maxDist,1));
+}
+
+function onPointerDown(e){
+  if(isFlipping)return;
+  const rect=getBookRect();
+  const x=e.clientX-rect.left;
+  const halfW=rect.width/2;
+  // determine direction: click on right side -> forward, left side -> backward
+  const dir= x>=halfW ? 1 : -1;
+  if(dir===1 && currentPage>=PAGES)return;
+  if(dir===-1 && currentPage<=1)return;
+
+  dragState={dir,startX:e.clientX,startY:e.clientY,isDragging:true,animId:null};
+}
+
+function onPointerMove(e){
+  if(!dragState||!dragState.isDragging)return;
+
+  // threshold check for drag activation
+  const dx=Math.abs(e.clientX-dragState.startX);
+  const dy=Math.abs(e.clientY-dragState.startY);
+  if(dx<15 || dx<dy*0.5){
+    // too small or more vertical than horizontal - could still be click
+    return;
+  }
+
+  const rect=getBookRect();
+  const halfW=rect.width/2;
+  const progress=getFlipProgress(e.clientX, dragState.dir);
+
+  // show visual feedback
+  const angle=dragState.dir===1 ? -progress*180 : progress*180;
+
+  // create or update flip overlay
+  if(!dragState.flipper){
+    const start=dragState.dir===1 ? currentPage+1-1 : currentPage-1;
+    // We'll just show a visual hint during drag
+    dragState.flipper=document.createElement("div");
+    dragState.flipper.style.cssText=`position:absolute;top:0;${
+      dragState.dir===1?"left:50%;width:50%":"right:50%;width:50%"
+    };height:100%;z-index:25;pointer-events:none;
+    background:linear-gradient(to bottom,#f5ecd7,#ede0c5,#e8d9b8);
+    transform-origin:${dragState.dir===1?"left center":"right center"};
+    box-shadow:${dragState.dir===1?"-8px 0 30px rgba(0,0,0,.15)":"8px 0 30px rgba(0,0,0,.15)"};
+    opacity:0.85;transition:none;`;
+    spread.appendChild(dragState.flipper);
+  }
+
+  if(dragState.dir===1){
+    dragState.flipper.style.transform=`perspective(2000px) rotateY(${angle}deg)`;
+  }else{
+    dragState.flipper.style.transform=`perspective(2000px) rotateY(${angle}deg)`;
+  }
+
+  dragState.lastProgress=progress;
+}
+
+function onPointerUp(e){
+  if(!dragState)return;
+  if(dragState.flipper){
+    dragState.flipper.remove();
+  }
+  if(dragState.lastProgress>0.25){
+    // complete flip
+    if(dragState.dir===1) flipForward();
+    else flipBackward();
+  }
+  dragState=null;
+}
+
+// mouse
+spread.addEventListener("mousedown",onPointerDown);
+document.addEventListener("mousemove",onPointerMove);
+document.addEventListener("mouseup",onPointerUp);
+
+// touch
+spread.addEventListener("touchstart",e=>{
+  const t=e.changedTouches[0];
+  onPointerDown({clientX:t.clientX,clientY:t.clientY,preventDefault:()=>e.preventDefault()});
+},{passive:true});
+document.addEventListener("touchmove",e=>{
+  const t=e.changedTouches[0];
+  onPointerMove({clientX:t.clientX,clientY:t.clientY,preventDefault:()=>e.preventDefault()});
+},{passive:true});
+document.addEventListener("touchend",e=>{
+  onPointerUp();
+});
+
+// ─── click zones ────────────────────────────────────────
+$("zoneRight").addEventListener("click",()=>{if(!isFlipping)flipForward()});
+$("zoneLeft").addEventListener("click",()=>{if(!isFlipping)flipBackward()});
+
+// ─── ribbon controls ───────────────────────────────────
+$("prevBtn").addEventListener("click",flipBackward);
+$("nextBtn").addEventListener("click",flipForward);
+$("goBtn").addEventListener("click",()=>{
+  const v=parseInt($("pageInput").value);
+  if(v>=1&&v<=PAGES&&!isFlipping){currentPage=v;loadSpread(currentPage);}
+});
+
+// keyboard
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft"){e.preventDefault();flipBackward()}
+  if(e.key==="ArrowRight"){e.preventDefault();flipForward()}
+});
+
+// ─── init ──────────────────────────────────────────────
+loadSpread(1);
+</script>
+</body>
+</html>
